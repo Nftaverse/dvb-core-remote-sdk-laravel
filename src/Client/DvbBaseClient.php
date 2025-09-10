@@ -150,6 +150,17 @@ class DvbBaseClient
     }
 
     /**
+     * Get the API and core version.
+     *
+     * @return array
+     * @throws DvbApiException
+     */
+    protected function getVersion(): array
+    {
+        return $this->get('version');
+    }
+
+    /**
      * Make an HTTP request to the API.
      *
      * @param string $method

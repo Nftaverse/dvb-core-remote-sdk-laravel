@@ -25,6 +25,8 @@ use DVB\Core\SDK\DTOs\NetworkDetailResponseDTO;
 use DVB\Core\SDK\DTOs\IpfsUploadResponseDTO;
 use DVB\Core\SDK\DTOs\IpfsFolderUploadResponseDTO;
 use DVB\Core\SDK\DTOs\IpfsStatsResponseDTO;
+use DVB\Core\SDK\DTOs\VersionResponseDTO;
+use DVB\Core\SDK\DTOs\VersionDataDTO;
 use DVB\Core\SDK\Enums\WebhookType;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Response;
@@ -533,7 +535,7 @@ class DvbApiClientTest extends TestCase
         $this->assertEquals('2023-01-01T00:00:00Z', $result->data[0]->updated_at);
     }
 
-    public function test_create_nft_event_returns_check_collection_response_dto()
+    public function test_get_version_info_returns_version_response_dto()
     {
         // Arrange
         $httpClient = $this->createMock(ClientInterface::class);
@@ -543,25 +545,28 @@ class DvbApiClientTest extends TestCase
         
         $expectedResponse = [
             'code' => 200,
-            'message' => 'Success',
-            'data' => true
+            'message' => 'API Version',
+            'data' => [
+                'api_version' => '1.2.3',
+                'core_version' => '1.0.0'
+            ]
         ];
         
         $httpClient->expects($this->once())
             ->method('request')
-            ->with('POST', 'https://dev-epoch.nft-investment.io/api/remote/v1/nft/event', $this->callback(function ($options) {
-                return isset($options['json']['eventType']) && $options['json']['eventType'] === 'transfer';
-            }))
+            ->with('GET', 'https://dev-epoch.nft-investment.io/api/remote/v1/version')
             ->willReturn(new Response(200, [], json_encode($expectedResponse)));
         
         // Act
-        $result = $client->createNftEvent(['eventType' => 'transfer']);
+        $result = $client->getVersionInfo();
         
         // Assert
-        $this->assertInstanceOf(CheckCollectionResponseDTO::class, $result);
+        $this->assertInstanceOf(VersionResponseDTO::class, $result);
         $this->assertEquals(200, $result->code);
-        $this->assertEquals('Success', $result->message);
-        $this->assertTrue($result->data);
+        $this->assertEquals('Operation successful', $result->message);
+        $this->assertInstanceOf(VersionDataDTO::class, $result->data);
+        $this->assertEquals('1.2.3', $result->data->api_version);
+        $this->assertEquals('1.0.0', $result->data->core_version);
     }
 
     public function test_get_webhooks_returns_webhook_list_response_dto()

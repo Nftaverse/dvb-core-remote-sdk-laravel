@@ -42,6 +42,7 @@ use DVB\Core\SDK\DTOs\IpfsFolderUploadResponseDTO;
 use DVB\Core\SDK\DTOs\IpfsStatsResponseDTO;
 use DVB\Core\SDK\DTOs\CollectionListResponseDTO;
 use DVB\Core\SDK\DTOs\UserNftResponseDTO;
+use DVB\Core\SDK\DTOs\VersionResponseDTO;
 use GuzzleHttp\ClientInterface;
 use Psr\Log\LoggerInterface;
 
@@ -391,5 +392,17 @@ class DvbApiClient extends DvbBaseClient
     public function paginate(string $method, array $params = []): PaginationIterator
     {
         return new PaginationIterator($this, $method, $params);
+    }
+
+    /**
+     * Get the API and core version.
+     *
+     * @return \DVB\Core\SDK\DTOs\VersionResponseDTO
+     * @throws \DVB\Core\SDK\Exceptions\DvbApiException
+     */
+    public function getVersionInfo(): VersionResponseDTO
+    {
+        $response = $this->getVersion();
+        return VersionResponseDTO::fromArray($response);
     }
 }

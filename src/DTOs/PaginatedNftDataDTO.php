@@ -24,16 +24,23 @@ class PaginatedNftDataDTO implements PaginatedResponseInterface
     public static function fromArray(array $data): self
     {
         $items = [];
-        if (isset($data['items']) && is_array($data['items'])) {
-            foreach ($data['items'] as $itemData) {
+        // API 返回的結構是 data.data 作為 NFT 項目數組
+        $itemsData = $data['data'] ?? ($data['items'] ?? []);
+        if (is_array($itemsData)) {
+            foreach ($itemsData as $itemData) {
                 $items[] = NftDTO::fromArray($itemData);
             }
         }
 
+        // API 返回 next_cursor，我們使用它作為 cursor
+        $cursor = $data['next_cursor'] ?? $data['cursor'] ?? null;
+        // 檢查是否有更多項目（可以基於 next_cursor 或其他邏輯）
+        $hasMore = $cursor !== null;
+
         return new self(
             $items,
-            $data['cursor'] ?? null,
-            $data['hasMore'] ?? false,
+            $cursor,
+            $hasMore,
         );
     }
 

@@ -372,29 +372,29 @@ class DvbApiClientTest extends TestCase
         // Arrange
         $httpClient = $this->createMock(ClientInterface::class);
         $logger = $this->createMock(LoggerInterface::class);
-        
+
         $client = new DvbApiClient($httpClient, $logger, 'test-key');
-        
+
         $expectedResponse = [
             'code' => 200,
             'message' => 'Success',
             'data' => [
-                'items' => [],
-                'cursor' => null,
-                'hasMore' => false
+                'next_cursor' => null,
+                'prev_cursor' => null,
+                'data' => [] // API 實際返回的結構是嵌套的 data 數組
             ]
         ];
-        
+
         $httpClient->expects($this->once())
             ->method('request')
             ->with('GET', 'https://dev-epoch.nft-investment.io/api/remote/v1/nft/0x123', $this->callback(function ($options) {
                 return isset($options['query']['chain_id']) && $options['query']['chain_id'] === 1;
             }))
             ->willReturn(new Response(200, [], json_encode($expectedResponse)));
-        
+
         // Act
         $result = $client->getNftsByContract('0x123', 1);
-        
+
         // Assert
         $this->assertInstanceOf(NftListResponseDTO::class, $result);
         $this->assertEquals(200, $result->code);
@@ -408,19 +408,19 @@ class DvbApiClientTest extends TestCase
         // Arrange
         $httpClient = $this->createMock(ClientInterface::class);
         $logger = $this->createMock(LoggerInterface::class);
-        
+
         $client = new DvbApiClient($httpClient, $logger, 'test-key');
-        
+
         $expectedResponse = [
             'code' => 200,
             'message' => 'Success',
             'data' => [
-                'items' => [],
-                'cursor' => 'next_cursor',
-                'hasMore' => true
+                'next_cursor' => 'next_cursor_value',
+                'prev_cursor' => null,
+                'data' => [] // API 實際返回的結構是嵌套的 data 數組
             ]
         ];
-        
+
         $httpClient->expects($this->once())
             ->method('request')
             ->with('GET', 'https://dev-epoch.nft-investment.io/api/remote/v1/nft/0x123', $this->callback(function ($options) {
@@ -428,15 +428,15 @@ class DvbApiClientTest extends TestCase
                        isset($options['query']['cursor']) && $options['query']['cursor'] === 'test_cursor';
             }))
             ->willReturn(new Response(200, [], json_encode($expectedResponse)));
-        
+
         // Act
         $result = $client->getNftsByContract('0x123', 1, 'test_cursor');
-        
+
         // Assert
         $this->assertInstanceOf(NftListResponseDTO::class, $result);
         $this->assertEquals(200, $result->code);
         $this->assertIsArray($result->data->items);
-        $this->assertEquals('next_cursor', $result->data->cursor);
+        $this->assertEquals('next_cursor_value', $result->data->cursor);
         $this->assertTrue($result->data->hasMore);
     }
 
@@ -540,9 +540,9 @@ class DvbApiClientTest extends TestCase
         // Arrange
         $httpClient = $this->createMock(ClientInterface::class);
         $logger = $this->createMock(LoggerInterface::class);
-        
+
         $client = new DvbApiClient($httpClient, $logger, 'test-key');
-        
+
         $expectedResponse = [
             'code' => 200,
             'message' => 'API Version',
@@ -551,19 +551,19 @@ class DvbApiClientTest extends TestCase
                 'core_version' => '1.0.0'
             ]
         ];
-        
+
         $httpClient->expects($this->once())
             ->method('request')
             ->with('GET', 'https://dev-epoch.nft-investment.io/api/remote/v1/version')
             ->willReturn(new Response(200, [], json_encode($expectedResponse)));
-        
+
         // Act
         $result = $client->getVersionInfo();
-        
+
         // Assert
         $this->assertInstanceOf(VersionResponseDTO::class, $result);
         $this->assertEquals(200, $result->code);
-        $this->assertEquals('Operation successful', $result->message);
+        $this->assertEquals('API Version', $result->message);
         $this->assertInstanceOf(VersionDataDTO::class, $result->data);
         $this->assertEquals('1.2.3', $result->data->api_version);
         $this->assertEquals('1.0.0', $result->data->core_version);

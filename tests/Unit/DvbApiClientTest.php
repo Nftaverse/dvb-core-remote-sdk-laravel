@@ -14,6 +14,7 @@ use DVB\Core\SDK\DTOs\CheckCollectionResponseDTO;
 use DVB\Core\SDK\DTOs\NftListResponseDTO;
 use DVB\Core\SDK\DTOs\NftMetadataResponseDTO;
 use DVB\Core\SDK\DTOs\NftJobDetailsResponseDTO;
+use DVB\Core\SDK\DTOs\NftDetailResponseDTO;
 use DVB\Core\SDK\DTOs\WebhookListResponseDTO;
 use DVB\Core\SDK\DTOs\WebhookDetailsResponseDTO;
 use DVB\Core\SDK\DTOs\CreatePaymentResponseDTO;
@@ -533,6 +534,53 @@ class DvbApiClientTest extends TestCase
         $this->assertEquals('ref123', $result->data[0]->reference);
         $this->assertEquals('2023-01-01T00:00:00Z', $result->data[0]->created_at);
         $this->assertEquals('2023-01-01T00:00:00Z', $result->data[0]->updated_at);
+    }
+
+    public function test_get_nft_detail_returns_nft_detail_response_dto()
+    {
+        // Arrange
+        $httpClient = $this->createMock(ClientInterface::class);
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $client = new DvbApiClient($httpClient, $logger, 'test-key');
+
+        $expectedResponse = [
+            'code' => 200,
+            'message' => 'Success',
+            'data' => [
+                'tokenId' => '1',
+                'contractAddress' => '0x1234567890123456789012345678901234567890',
+                'name' => 'Test NFT',
+                'description' => 'Test NFT Description',
+                'image' => 'https://example.com/image.png',
+                'attributes' => [
+                    ['trait_type' => 'type', 'value' => 'test'],
+                ],
+            ]
+        ];
+
+        $httpClient->expects($this->once())
+            ->method('request')
+            ->with('GET', 'https://dev-epoch.nft-investment.io/api/remote/v1/nft/0x123/1', $this->callback(function ($options) {
+                return isset($options['query']['chain_id']) && $options['query']['chain_id'] === 1;
+            }))
+            ->willReturn(new Response(200, [], json_encode($expectedResponse)));
+
+        // Act
+        $result = $client->getNftDetail('0x123', '1', 1);
+
+        // Assert
+        $this->assertInstanceOf(NftDetailResponseDTO::class, $result);
+        $this->assertEquals(200, $result->code);
+        $this->assertEquals('Success', $result->message);
+        $this->assertIsArray($result->data);
+        $this->assertEquals('1', $result->data['tokenId']);
+        $this->assertEquals('0x1234567890123456789012345678901234567890', $result->data['contractAddress']);
+        $this->assertEquals('Test NFT', $result->data['name']);
+        $this->assertEquals('Test NFT Description', $result->data['description']);
+        $this->assertEquals('https://example.com/image.png', $result->data['image']);
+        $this->assertIsArray($result->data['attributes']);
+        $this->assertCount(1, $result->data['attributes']);
     }
 
     public function test_get_version_info_returns_version_response_dto()

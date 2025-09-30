@@ -27,6 +27,7 @@ use DVB\Core\SDK\DTOs\MintNftResponseDTO;
 use DVB\Core\SDK\DTOs\NftListResponseDTO;
 use DVB\Core\SDK\DTOs\NftMetadataResponseDTO;
 use DVB\Core\SDK\DTOs\NftJobDetailsResponseDTO;
+use DVB\Core\SDK\DTOs\NftDetailResponseDTO;
 use DVB\Core\SDK\DTOs\WebhookListResponseDTO;
 use DVB\Core\SDK\DTOs\WebhookDetailsResponseDTO;
 use DVB\Core\SDK\Enums\WebhookType;
@@ -305,6 +306,11 @@ class DvbApiClient extends DvbBaseClient
     public function createNftEvent(array $data): CheckCollectionResponseDTO
     {
         return $this->nftClient->createNftEvent($data);
+    }
+
+    public function getNftDetail(string $address, string $tokenId, int $chainId): NftDetailResponseDTO
+    {
+        return $this->nftClient->getNftDetail($address, $tokenId, $chainId);
     }
 
     // Webhook methods

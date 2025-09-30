@@ -60,7 +60,7 @@ class NftTest extends IntegrationTestCase
             if (!empty($response->data->items)) {
                 $this->assertInstanceOf(NftDTO::class, $response->data->items[0]);
                 $this->assertObjectHasProperty('tokenId', $response->data->items[0]);
-                $this->assertObjectHasProperty('metadata', $response->data->items[0]);
+                $this->assertObjectHasProperty('attributes', $response->data->items[0]);
             }
 
             if ($response->data->hasMore) {
